@@ -233,11 +233,20 @@ const BRIGHTNESS: usize = 7;
 
 pub const NUM_BYTES_PER_BLOCK: usize = 64;
 
+pub struct BlockBytes {
+    bytes: [u8; NUM_BYTES_PER_BLOCK],
+}
+
 pub trait Block {
     // required
     fn as_bytes(&self) -> &[u8; NUM_BYTES_PER_BLOCK];
 
     // provided
+    fn to_owned(&self) -> BlockBytes {
+        BlockBytes {
+            bytes: *self.as_bytes(),
+        }
+    }
     fn fg_raw(&self) -> u8 {
         self.as_bytes()[FG]
     }
@@ -355,5 +364,17 @@ impl<'chunk> Block for BlockViewMut<'chunk> {
 impl<'chunk> BlockMut for BlockViewMut<'chunk> {
     fn as_mut_bytes(&mut self) -> &mut [u8; 64] {
         self.0
+    }
+}
+
+impl Block for BlockBytes {
+    fn as_bytes(&self) -> &[u8; NUM_BYTES_PER_BLOCK] {
+        &self.bytes
+    }
+}
+
+impl BlockMut for BlockBytes {
+    fn as_mut_bytes(&mut self) -> &mut [u8; NUM_BYTES_PER_BLOCK] {
+        &mut self.bytes
     }
 }
