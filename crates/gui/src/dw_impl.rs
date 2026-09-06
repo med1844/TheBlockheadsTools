@@ -3337,6 +3337,9 @@ impl ToGrid for AnyDynamicObject {
                 AnyDynamicObject::Dodo(dodo) => {
                     dodo.add_grid("dodo_grid", ui, context);
                 }
+                AnyDynamicObject::Torch(torch) => {
+                    torch.add_grid("torch_grid", ui, context);
+                }
                 AnyDynamicObject::Ladder(ladder) => {
                     ladder.add_grid("ladder_grid", ui, context);
                 }

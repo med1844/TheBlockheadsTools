@@ -285,6 +285,7 @@ impl ChunkDynamicObjects {
     pub fn insert(&mut self, any_dyn_obj: AnyDynamicObject) {
         match any_dyn_obj {
             AnyDynamicObject::Dodo(v) => self.dodo.push(*v),
+            AnyDynamicObject::Torch(v) => self.torch.push(*v),
             AnyDynamicObject::Ladder(v) => self.ladder.push(*v),
             AnyDynamicObject::Door(v) => self.door.push(*v),
             AnyDynamicObject::Bed(v) => self.bed.push(*v),
@@ -406,7 +407,7 @@ impl ChunkDynamicObjects {
             Dodo => AnyDynamicObjectRef::Dodo(self.dodo.get(index)?),
             // DroppedItem => self.dropped_item.get(index),
             // Fire => self.fire.get(index),
-            // Torch => self.torch.get(index),
+            Torch => AnyDynamicObjectRef::Torch(self.torch.get(index)?),
             // GlowBlock => self.glow_block.get(index),
             Ladder => AnyDynamicObjectRef::Ladder(self.ladder.get(index)?),
             Door => AnyDynamicObjectRef::Door(self.door.get(index)?),

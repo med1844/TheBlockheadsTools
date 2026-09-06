@@ -463,6 +463,7 @@ pub mod workbench;
 #[derive(Debug, Clone, PartialEq, IntoStaticStr)]
 pub enum AnyDynamicObject {
     Dodo(Box<animal::Dodo>),                      // ID = 13
+    Torch(Box<craft::Torch>),                     // ID = 17
     Ladder(Box<craft::Ladder>),                   // ID = 19
     Door(Box<craft::Door>),                       // ID = 20
     Bed(Box<craft::Bed>),                         // ID = 23
@@ -502,6 +503,7 @@ impl AnyDynamicObject {
     pub fn set_float_pos(&mut self, pos: [f32; 2]) {
         match self {
             AnyDynamicObject::Dodo(dodo) => dodo.set_float_pos(pos),
+            AnyDynamicObject::Torch(torch) => torch.set_float_pos(pos),
             AnyDynamicObject::Ladder(ladder) => ladder.set_float_pos(pos),
             AnyDynamicObject::Door(door) => door.set_float_pos(pos),
             AnyDynamicObject::Bed(bed) => bed.set_float_pos(pos),
@@ -535,6 +537,7 @@ impl AnyDynamicObject {
     pub fn set_pos(&mut self, pos: (u32, u16)) {
         match self {
             AnyDynamicObject::Dodo(dodo) => dodo.set_pos(pos),
+            AnyDynamicObject::Torch(torch) => torch.set_pos(pos),
             AnyDynamicObject::Ladder(ladder) => ladder.set_pos(pos),
             AnyDynamicObject::Door(door) => door.set_pos(pos),
             AnyDynamicObject::Bed(bed) => bed.set_pos(pos),
@@ -568,6 +571,7 @@ impl AnyDynamicObject {
     pub fn set_unique_id(&mut self, unique_id: UniqueID) {
         match self {
             AnyDynamicObject::Dodo(dodo) => dodo.unique_id = unique_id,
+            AnyDynamicObject::Torch(torch) => torch.unique_id = unique_id,
             AnyDynamicObject::Ladder(ladder) => ladder.unique_id = unique_id,
             AnyDynamicObject::Door(door) => door.unique_id = unique_id,
             AnyDynamicObject::Bed(bed) => bed.unique_id = unique_id,
@@ -607,6 +611,17 @@ impl AnyDynamicObject {
                     dict: value,
                 })?;
                 Ok(Self::Dodo(dodo))
+            }
+            ItemType::Torch
+            | ItemType::OilLantern
+            | ItemType::SteelLantern
+            | ItemType::SteelDownlight
+            | ItemType::SteelUplight => {
+                let torch = plist::from_value(&value).context(DeserializeDictionarySnafu {
+                    target_type: "Torch",
+                    dict: value,
+                })?;
+                Ok(Self::Torch(torch))
             }
             ItemType::Ladder => {
                 // ID = 19
@@ -955,6 +970,9 @@ impl AnyDynamicObject {
             Self::Dodo(dodo) => plist::to_value(dodo).context(SerializeDictionarySnafu {
                 source_type: "Dodo",
             })?,
+            Self::Torch(torch) => plist::to_value(torch).context(SerializeDictionarySnafu {
+                source_type: "Torch",
+            })?,
             Self::Ladder(ladder) => plist::to_value(ladder).context(SerializeDictionarySnafu {
                 source_type: "Ladder",
             })?,
@@ -1080,6 +1098,7 @@ impl AnyDynamicObject {
 #[derive(Debug, PartialEq, IntoStaticStr)]
 pub enum AnyDynamicObjectRef<'a> {
     Dodo(&'a animal::Dodo),                      // ID = 13
+    Torch(&'a craft::Torch),                     // ID = 17
     Ladder(&'a craft::Ladder),                   // ID = 19
     Door(&'a craft::Door),                       // ID = 20
     Bed(&'a craft::Bed),                         // ID = 23
@@ -1113,6 +1132,7 @@ impl<'a> AnyDynamicObjectRef<'a> {
     pub fn to_owned(&self) -> AnyDynamicObject {
         match *self {
             AnyDynamicObjectRef::Dodo(x) => AnyDynamicObject::Dodo(Box::new(x.clone())),
+            AnyDynamicObjectRef::Torch(x) => AnyDynamicObject::Torch(Box::new(x.clone())),
             AnyDynamicObjectRef::Ladder(x) => AnyDynamicObject::Ladder(Box::new(x.clone())),
             AnyDynamicObjectRef::Door(x) => AnyDynamicObject::Door(Box::new(x.clone())),
             AnyDynamicObjectRef::Bed(x) => AnyDynamicObject::Bed(Box::new(x.clone())),
