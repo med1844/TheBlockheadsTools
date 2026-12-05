@@ -26,7 +26,8 @@ pub enum BindingError {
 
 impl From<BindingError> for PyErr {
     fn from(value: BindingError) -> Self {
-        let error_message = value.to_string();
+        let error_message = snafu::Report::from_error(&value).to_string();
+
         match value {
             BindingError::CoordError { .. }
             | BindingError::BlockError { .. }

@@ -171,7 +171,8 @@ pub struct Chunks(Vec<Option<CompressedChunk>>);
 impl Chunks {
     pub const NUM_CHUNK_PER_COL: usize = 32;
 
-    fn to_index(coord: ChunkCoord) -> usize {
+    fn to_index<I: Into<ChunkCoord>>(coord: I) -> usize {
+        let coord = coord.into();
         coord.x() as usize * Self::NUM_CHUNK_PER_COL + coord.y() as usize
     }
 
@@ -222,18 +223,22 @@ impl Chunks {
 
     pub fn chunk_at<I: Into<ChunkCoord>>(&self, coord: I) -> Option<&CompressedChunk> {
         self.0
-            .get(Self::to_index(coord.into()))
+            .get(Self::to_index(coord))
             .and_then(|out| out.as_ref())
     }
 
     pub fn chunk_at_mut<I: Into<ChunkCoord>>(&mut self, coord: I) -> Option<&mut CompressedChunk> {
         self.0
-            .get_mut(Self::to_index(coord.into()))
+            .get_mut(Self::to_index(coord))
             .and_then(|out| out.as_mut())
     }
 
     pub fn set_chunk_at<I: Into<ChunkCoord>>(&mut self, coord: I, chunk: CompressedChunk) {
-        self.0[Self::to_index(coord.into())] = Some(chunk);
+        self.0[Self::to_index(coord)] = Some(chunk);
+    }
+
+    pub fn remove_chunk_at<I: Into<ChunkCoord>>(&mut self, coord: I) {
+        self.0[Self::to_index(coord)] = None;
     }
 
     pub fn block_at<'a, I: Into<BlockCoord>>(

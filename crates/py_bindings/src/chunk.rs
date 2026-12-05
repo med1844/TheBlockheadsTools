@@ -114,4 +114,9 @@ impl ChunksPy {
             .set_chunk_at(coord, chunk.inner.compress().context(ChunkSnafu)?);
         Ok(())
     }
+
+    fn remove_chunk_at(&self, coord: IntoChunkCoord) -> PyResult<()> {
+        self.world_db.write().unwrap().chunks.remove_chunk_at(coord);
+        Ok(())
+    }
 }
